@@ -1,210 +1,205 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4212c8">
+    <title>BuckMe</title>
 
-<title>BuckMe</title>
+    <style>
+        :root {
+            --buckme-purple-top: #4212c8;
+            --buckme-purple-mid: #4b18d4;
+            --buckme-purple-bottom: #3b1bdd;
+            --buckme-pink-white: #f6e0ee;
+        }
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+        * {
+            box-sizing: border-box;
+        }
 
-html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    font-family: Arial, sans-serif;
-    background: #3510c9;
-}
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+        }
 
-/* LOADING SCREEN */
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            overflow: hidden;
+            background: var(--buckme-purple-top);
+            font-family: Arial, Helvetica, sans-serif;
+        }
 
-#loading-screen {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+        /* BUCKME LOADING SCREEN */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            overflow: hidden;
 
-    background: linear-gradient(
-        145deg,
-        #4d13c9 0%,
-        #4210db 50%,
-        #3010bd 100%
-    );
+            background:
+                radial-gradient(
+                    ellipse at 50% 43%,
+                    rgba(119, 56, 255, 0.25) 0%,
+                    rgba(84, 31, 220, 0.10) 38%,
+                    transparent 72%
+                ),
+                linear-gradient(
+                    180deg,
+                    var(--buckme-purple-top) 0%,
+                    var(--buckme-purple-mid) 48%,
+                    var(--buckme-purple-bottom) 100%
+                );
 
-    z-index: 9999;
+            opacity: 1;
+            transition: opacity 200ms ease;
+        }
 
-    transition: opacity 0.3s ease;
-}
+        /* Subtle repeated background pattern */
+        #loading-screen::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(
+                    circle,
+                    transparent 0 5px,
+                    rgba(246, 224, 238, 0.075) 5.5px 6.5px,
+                    transparent 7px
+                );
+            background-size: 30px 30px;
+            opacity: 0.42;
+            -webkit-mask-image: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0.9) 0%,
+                rgba(0, 0, 0, 0.65) 58%,
+                transparent 100%
+            );
+            mask-image: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0.9) 0%,
+                rgba(0, 0, 0, 0.65) 58%,
+                transparent 100%
+            );
+        }
 
-/* Background pattern */
+        /* Soft color glow */
+        #loading-screen::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(
+                ellipse at 50% 48%,
+                transparent 38%,
+                rgba(20, 0, 90, 0.08) 100%
+            );
+        }
 
-#loading-screen::before {
-    content: "";
-    position: absolute;
-    inset: 0;
+        .buckme-logo {
+            position: relative;
+            z-index: 1;
+            display: block;
+            width: clamp(210px, 61vw, 270px);
+            height: auto;
+            transform: translateY(-5vh);
+            object-fit: contain;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
 
-    background-image:
-        radial-gradient(
-            circle,
-            rgba(255,255,255,0.045) 2px,
-            transparent 3px
-        );
+        #loading-screen.is-fading {
+            opacity: 0;
+        }
 
-    background-size: 30px 30px;
-    opacity: 0.6;
-}
+        /* Temporary home-screen placeholder */
+        #home-screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100svh;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            background: #3510c9;
+        }
 
-/* LOGO */
+        #home-screen.is-visible {
+            display: flex;
+        }
 
-.logo {
-    width: 160px;
-    height: 160px;
-    position: relative;
-    z-index: 2;
-}
+        #home-screen h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 500;
+        }
 
-.logo svg {
-    width: 100%;
-    height: 100%;
-}
-
-/* APP NAME */
-
-.logo-text {
-    position: relative;
-    z-index: 2;
-
-    margin-top: 15px;
-
-    color: #f4dff5;
-
-    font-size: 49px;
-    font-weight: 400;
-    letter-spacing: -2.5px;
-}
-
-/* HOME SCREEN */
-
-#home-screen {
-    display: none;
-    width: 100%;
-    height: 100%;
-    background: #3510c9;
-    color: white;
-    align-items: center;
-    justify-content: center;
-}
-
-</style>
+        @media (prefers-reduced-motion: reduce) {
+            #loading-screen {
+                transition-duration: 0ms;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<!-- LOADING SCREEN -->
+    <!-- Loading screen -->
+    <div id="loading-screen" aria-label="BuckMe laddar">
 
-<div id="loading-screen">
-
-    <div class="logo">
-
-        <svg viewBox="0 0 200 200"
-             xmlns="http://www.w3.org/2000/svg">
-
-            <g fill="#f4dff5">
-
-                <path d="
-                M48 22
-                H108
-                Q126 22 126 40
-                V61
-                Q126 78 111 78
-                H92
-                L80 111
-                H106
-                Q157 111 157 148
-                Q157 184 118 184
-                H43
-                Q27 184 27 168
-                H66
-                Q101 168 119 151
-                Q129 141 119 130
-                Q109 119 91 119
-                H51
-                L62 85
-                H34
-                Q20 85 20 70
-                H72
-                Q89 70 89 53
-                H48
-                Q33 53 33 37
-                Q33 22 48 22
-                Z"/>
-
-                <path d="
-                M105 96
-                H144
-                Q153 96 153 105
-                Q153 114 144 114
-                H105
-                Z"/>
-
-            </g>
-
-        </svg>
+        <img
+            class="buckme-logo"
+            src="buckme-logo.png"
+            alt="BuckMe"
+            draggable="false"
+        >
 
     </div>
 
-    <div class="logo-text">
-        buckme
-    </div>
+    <!-- Temporary home screen -->
+    <main id="home-screen">
+        <h1>BuckMe</h1>
+    </main>
 
-</div>
+    <script>
 
+        window.addEventListener("load", function () {
 
-<!-- HOME SCREEN -->
+            const loadingScreen =
+                document.getElementById("loading-screen");
 
-<div id="home-screen">
-    <h1>BuckMe</h1>
-</div>
+            const homeScreen =
+                document.getElementById("home-screen");
 
+            const totalLoadingTime = 2500;
+            const fadeDuration = 200;
 
-<script>
+            // Start the fade
+            window.setTimeout(function () {
 
-// LOADING SCREEN: 2.5 SEKUNDER
+                loadingScreen.classList.add("is-fading");
 
-window.addEventListener("load", function() {
+            }, totalLoadingTime - fadeDuration);
 
-    setTimeout(function() {
+            // Show home screen after 2.5 seconds
+            window.setTimeout(function () {
 
-        const loadingScreen =
-            document.getElementById("loading-screen");
+                loadingScreen.remove();
 
-        const homeScreen =
-            document.getElementById("home-screen");
+                homeScreen.classList.add("is-visible");
 
-        loadingScreen.style.opacity = "0";
+            }, totalLoadingTime);
 
-        setTimeout(function() {
+        });
 
-            loadingScreen.style.display = "none";
-            homeScreen.style.display = "flex";
-
-        }, 300);
-
-    }, 2500);
-
-});
-
-</script>
+    </script>
 
 </body>
 </html>
