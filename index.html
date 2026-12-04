@@ -1021,48 +1021,54 @@
 
       // Filen ligger i mappen "sounds" i ditt repo
       const CLICK_URL = "sounds/klick.wav";
+      const CLICK_POOL_SIZE = 6;
 
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      let audioCtx = null;
-      let clickBuffer = null;
+      // Flera ljudspelare som turas om, så ljudet funkar varje gång
+      const clickPool = [];
+      let clickIndex = 0;
+      let clickPoolLoaded = false;
 
       try {
-        if (AudioCtx) {
-          audioCtx = new AudioCtx();
-
-          fetch(CLICK_URL)
-            .then(function (res) { return res.arrayBuffer(); })
-            .then(function (data) {
-              return new Promise(function (resolve, reject) {
-                audioCtx.decodeAudioData(data, resolve, reject);
-              });
-            })
-            .then(function (buffer) {
-              clickBuffer = buffer;
-            })
-            .catch(function () {});
+        for (let i = 0; i < CLICK_POOL_SIZE; i++) {
+          const audio = new Audio(CLICK_URL);
+          audio.preload = "auto";
+          audio.setAttribute("playsinline", "");
+          clickPool.push(audio);
         }
       } catch (e) {}
 
-      // iPhone kräver en tryckning innan ljud får spelas
-      function unlockAudio() {
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
+      function loadClickPool() {
+        if (clickPoolLoaded) return;
+        clickPoolLoaded = true;
+
+        clickPool.forEach(function (audio) {
+          try {
+            audio.load();
+          } catch (e) {}
+        });
       }
 
       function playClick() {
-        unlockAudio();
+        loadClickPool();
 
-        if (audioCtx && clickBuffer) {
-          const source = audioCtx.createBufferSource();
-          source.buffer = clickBuffer;
-          source.connect(audioCtx.destination);
-          source.start(0);
-        }
+        if (!clickPool.length) return;
+
+        const audio = clickPool[clickIndex];
+        clickIndex = (clickIndex + 1) % clickPool.length;
+
+        try {
+          audio.currentTime = 0;
+        } catch (e) {}
+
+        try {
+          const result = audio.play();
+          if (result && result.catch) {
+            result.catch(function () {});
+          }
+        } catch (e) {}
       }
 
-      document.addEventListener("pointerdown", unlockAudio, { passive: true });
+      document.addEventListener("pointerdown", loadClickPool, { passive: true });
 
       /* ---------- BANK: 10 000 dollar varje hel timme ---------- */
 
