@@ -1017,6 +1017,53 @@
       const totalLoadingTime = 2500;
       const fadeDuration = 200;
 
+      /* ---------- LJUD: klick ---------- */
+
+      // Filen ligger i mappen "sounds" i ditt repo
+      const CLICK_URL = "sounds/klick.wav";
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+      let clickBuffer = null;
+
+      try {
+        if (AudioCtx) {
+          audioCtx = new AudioCtx();
+
+          fetch(CLICK_URL)
+            .then(function (res) { return res.arrayBuffer(); })
+            .then(function (data) {
+              return new Promise(function (resolve, reject) {
+                audioCtx.decodeAudioData(data, resolve, reject);
+              });
+            })
+            .then(function (buffer) {
+              clickBuffer = buffer;
+            })
+            .catch(function () {});
+        }
+      } catch (e) {}
+
+      // iPhone kräver en tryckning innan ljud får spelas
+      function unlockAudio() {
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playClick() {
+        unlockAudio();
+
+        if (audioCtx && clickBuffer) {
+          const source = audioCtx.createBufferSource();
+          source.buffer = clickBuffer;
+          source.connect(audioCtx.destination);
+          source.start(0);
+        }
+      }
+
+      document.addEventListener("pointerdown", unlockAudio, { passive: true });
+
       /* ---------- BANK: 10 000 dollar varje hel timme ---------- */
 
       const HOURLY_AMOUNT = 10000;
@@ -1132,6 +1179,11 @@
       }
 
       document.addEventListener("click", function (e) {
+        // Klickljud på allt som går att trycka på
+        if (e.target.closest("[data-go], [data-back], .tap, [role='button'], button")) {
+          playClick();
+        }
+
         const goEl = e.target.closest("[data-go]");
         if (goEl) {
           go(goEl.dataset.go);
